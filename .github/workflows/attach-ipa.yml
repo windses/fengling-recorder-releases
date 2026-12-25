@@ -1,0 +1,32 @@
+name: Attach iOS IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/*.ipa'
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload IPA to matching release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          IPA=$(ls assets/*.ipa | head -1)
+          TAG=$(basename "$IPA" | sed -E 's/^fengling-recorder-(v[0-9.]+)-ios-unsigned\.ipa$/\1/')
+          for i in $(seq 1 60); do
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "$IPA" --clobber
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Release $TAG not found"
+          exit 1

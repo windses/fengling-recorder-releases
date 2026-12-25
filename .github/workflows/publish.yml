@@ -16,6 +16,4 @@ jobs:
         with:
           body_path: release-notes.md
           generate_release_notes: false
-          files: |
-            assets/*.apk
-            assets/*.ipa
+          files: assets/*
